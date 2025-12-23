@@ -1,0 +1,274 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Sistem Mahasiswa IPTS</title>
+    <style>
+        /* CSS UNTUK TAMPILAN MODERN */
+        :root {
+            --primary-color: #2c3e50;
+            --accent-color: #3498db;
+            --bg-color: #f4f7f6;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background-color: var(--bg-color);
+            margin: 0;
+            padding: 20px;
+        }
+
+        .container {
+            max-width: 1000px;
+            margin: auto;
+            background: white;
+            padding: 30px;
+            border-radius: 12px;
+            box-shadow: 0 10px 25px rgba(0,0,0,0.1);
+        }
+
+        header {
+            text-align: center;
+            border-bottom: 3px solid var(--accent-color);
+            margin-bottom: 20px;
+            padding-bottom: 10px;
+        }
+
+        h1 { color: var(--primary-color); margin-bottom: 5px; font-size: 24px; }
+        h2 { color: #7f8c8d; font-size: 18px; margin-top: 0; }
+
+        /* AREA PENCARIAN & TOMBOL */
+        .controls {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 10px;
+            margin-bottom: 20px;
+            justify-content: center;
+        }
+
+        input[type="text"] {
+            flex: 1;
+            min-width: 250px;
+            padding: 12px;
+            border: 2px solid #ddd;
+            border-radius: 8px;
+            font-size: 16px;
+        }
+
+        button {
+            padding: 12px 20px;
+            border: none;
+            border-radius: 8px;
+            background-color: var(--accent-color);
+            color: white;
+            cursor: pointer;
+            font-weight: bold;
+            transition: 0.3s;
+        }
+
+        button:hover { background-color: #2980b9; }
+
+        /* TABEL DATA */
+        .table-container { overflow-x: auto; }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            margin-top: 10px;
+        }
+
+        th {
+            background-color: var(--primary-color);
+            color: white;
+            padding: 15px;
+            text-align: left;
+        }
+
+        td {
+            padding: 12px 15px;
+            border-bottom: 1px solid #ddd;
+        }
+
+        tr:nth-child(even) { background-color: #f9f9f9; }
+        tr:hover { background-color: #f1f1f1; }
+
+        .stats {
+            margin-top: 15px;
+            font-weight: bold;
+            color: var(--primary-color);
+        }
+    </style>
+</head>
+<body>
+
+<div class="container">
+    <header>
+        <h1>INSTITUT PENDIDIKAN TAPANULI SELATAN</h1>
+        <h2>S1 Pendidikan Vokasional Informatika</h2>
+    </header>
+
+    <div class="controls">
+        <input type="text" id="searchInput" placeholder="Cari Nama, NIM, atau Alamat..." onkeyup="searchData()">
+        <button onclick="sortData('nim')">Urut NIM</button>
+        <button onclick="sortData('nama')">Urut Nama</button>
+        <button onclick="sortData('alamat')">Urut Alamat</button>
+    </div>
+
+    <div class="table-container">
+        <table>
+            <thead>
+                <tr>
+                    <th>No</th>
+                    <th>NIM</th>
+                    <th>Nama Lengkap</th>
+                    <th>Alamat</th>
+                </tr>
+            </thead>
+            <tbody id="studentTable">
+                </tbody>
+        </table>
+    </div>
+
+    <div class="stats" id="counter">Total: 0 Mahasiswa</div>
+</div>
+
+<script>
+    // DATA DARI PYTHON KAMU
+    const students = [
+        {"nim": "24150001", "nama": "ABDUL GANI HARAHAP", "alamat": "Huta Lombang"},
+        {"nim": "24150002", "nama": "ADELIYA RIDO", "alamat": "Pintupadang Julu"},
+        {"nim": "24150003", "nama": "ADI RAMA LASE", "alamat": "Sihoring Koring Lk. Vii"},
+        {"nim": "24150004", "nama": "AFRIANI", "alamat": "Pargarutan Dolok"},
+        {"nim": "24150005", "nama": "AGNES ANGELA SITUMEANG", "alamat": "Nauli"},
+        {"nim": "24150006", "nama": "AGUSTINA RITONGA", "alamat": "Kuala Simpang"},
+        {"nim": "24150007", "nama": "AHMAD ZALALUDDIN FADIL HASIBUAN", "alamat": "Sayur Matinggi"},
+        {"nim": "24150008", "nama": "ALI YANUS HALAWA", "alamat": "Rianiate"},
+        {"nim": "24150009", "nama": "ALYA RAYHANI SIREGAR", "alamat": "Siunggam Tonga"},
+        {"nim": "24150010", "nama": "AQIL MUFLIH DAHLAN HUTASUHUT", "alamat": "Jl. Mesjid Dusun. Lingkungan Ii"},
+        {"nim": "24150011", "nama": "ARNELLA YOLANDA SARI DONGORAN", "alamat": "Saba Batang Miha"},
+        {"nim": "24150012", "nama": "ASWAD NASUTION", "alamat": "Manuncang"},
+        {"nim": "24150013", "nama": "DAHLIANA HASIBUAN", "alamat": "Aek Pining"},
+        {"nim": "24150014", "nama": "DEWI LESTARI", "alamat": "Muara Tais I"},
+        {"nim": "24150015", "nama": "DIKI SOPIAN", "alamat": "Bonda Kase"},
+        {"nim": "24150016", "nama": "DORLAN PARDOMUAN HARAHAP", "alamat": "Lembah Lubuk Manik"},
+        {"nim": "24150017", "nama": "EGI SAIDAH", "alamat": "Muara Soma"},
+        {"nim": "24150018", "nama": "EGY FADIL LUBIS", "alamat": "Jl. Raja Inal Siregar"},
+        {"nim": "24150019", "nama": "ELSA ROSLAINI HARAHAP", "alamat": "Paran Padang"},
+        {"nim": "24150020", "nama": "FANI LESTARI HARAHAP", "alamat": "Pargarutan Jae"},
+        {"nim": "24150021", "nama": "HELDA ZASKIA MATONDANG", "alamat": "Huta Holbung"},
+        {"nim": "24150022", "nama": "HERDIAN SALEH RAMBE", "alamat": "Gumbot"},
+        {"nim": "24150023", "nama": "INDAH LESTARI", "alamat": "JI.I.Bonjol Gg.Halim Lk. Vii"},
+        {"nim": "24150024", "nama": "INDUN RAMBE", "alamat": "Pijor Koling"},
+        {"nim": "24150025", "nama": "IRMA KHAIRUYANNI", "alamat": "Huta Holbung"},
+        {"nim": "24150026", "nama": "JELITA / RAHMA HARAHAP", "alamat": "Janji Mauli"},
+        {"nim": "24150027", "nama": "KELVIN ARNANDO RANGKUTI", "alamat": "Sayur Matinggi"},
+        {"nim": "24150028", "nama": "LINDA", "alamat": "Lubuk Bondar"},
+        {"nim": "24150029", "nama": "LINDUNG TANJUNG", "alamat": "Padang Lancat"},
+        {"nim": "24150030", "nama": "MARTINA DERA MARBUN", "alamat": "Bronjong I"},
+        {"nim": "24150031", "nama": "MUHAMMAD RAFLI", "alamat": "Malintang Julu"},
+        {"nim": "24150032", "nama": "NELSON LAOLI", "alamat": "Sihuik-Huik"},
+        {"nim": "24150033", "nama": "NUR KHOIRIAH SIMAMORA", "alamat": "Padang Bujur"},
+        {"nim": "24150034", "nama": "NUR MALA NASUTION", "alamat": "Sigagan"},
+        {"nim": "24150035", "nama": "RISKA FEBRIANI TANJUNG", "alamat": "Aek Haruaya"},
+        {"nim": "24150036", "nama": "RIZKY AMELIA HSB", "alamat": "Hulim"},
+        {"nim": "24150037", "nama": "SITI FADILAH SIREGAR", "alamat": "Parjalihotan Baru"},
+        {"nim": "24150038", "nama": "TAUFIK", "alamat": "Sayur Matinggi"},
+        {"nim": "24150039", "nama": "WAHIDA FITRI HARAHAP", "alamat": "Simarpinggan"},
+        {"nim": "24150040", "nama": "WIDYA PUTRI ANDINI SIREGAR", "alamat": "Gunung Tua Jae"},
+        {"nim": "24150041", "nama": "WILLY SAFITRI SIREGAR", "alamat": "Wek Iii Batang Toru"},
+        {"nim": "24150042", "nama": "WIRANTO DOLOK SARIBU", "alamat": "Ujung Batu IV"},
+        {"nim": "24150043", "nama": "YOHANA TRIFENA SIMANJUNTAK", "alamat": "Sisoma"},
+        {"nim": "24150044", "nama": "ABDULLAH RIDHO NAINGGOLAN", "alamat": "JI. Tanobato Gg. Rezeki"},
+        {"nim": "24150045", "nama": "ADI KURNIAWAN PANE", "alamat": "Manunggang Jae"},
+        {"nim": "24150046", "nama": "AISAH SIREGAR", "alamat": "Pargarutan Julu"},
+        {"nim": "24150047", "nama": "ALAMSYAH ALPAZ", "alamat": "JI. Dr. Payungan Dit"},
+        {"nim": "24150048", "nama": "AMELIA SYAHWANI LUMBAN TOBING", "alamat": "Napa"},
+        {"nim": "24150049", "nama": "ARYANSYAH HASAN JAMBAK", "alamat": "Kampung Padang"},
+        {"nim": "24150050", "nama": "DEA ANGGIA RAMBE", "alamat": "Siborna Bunut"},
+        {"nim": "24150051", "nama": "DESWITA MAHARANI SAPUTRI", "alamat": "Aek Pining"},
+        {"nim": "24150052", "nama": "DIAH ADMAWIYAH HARAHAP", "alamat": "Paran Dolok Mardomu"},
+        {"nim": "24150053", "nama": "EKA YUNITA", "alamat": "Pasar Lama Sipaho"},
+        {"nim": "24150054", "nama": "EVA MARISKA", "alamat": "Aek Haminjon"},
+        {"nim": "24150055", "nama": "FAJAR AKBAR", "alamat": "JI. P. Ali Basa Gg. Kamboja"},
+        {"nim": "24150056", "nama": "FARIS AUDAH KAMAL", "alamat": "Padangsidimpuan"},
+        {"nim": "24150057", "nama": "FITRA AYU SIREGAR", "alamat": "Tinjoman Lama"},
+        {"nim": "24150058", "nama": "FITRAH SIREGAR", "alamat": "Sabungan Jae"},
+        {"nim": "24150059", "nama": "KHAIDIR SALEH NASUTION", "alamat": "Jl. Imam Bonjol Gg. Teladan Lk. I"},
+        {"nim": "24150060", "nama": "LAILA HASIBUAN", "alamat": "Pasar Simundol"},
+        {"nim": "24150061", "nama": "MAHIRUL FAZRY", "alamat": "Bintuju"},
+        {"nim": "24150062", "nama": "MAWADDAH HSB", "alamat": "Desa Hulim"},
+        {"nim": "24150063", "nama": "MUHAMMAD FADLY", "alamat": "Lingkungan Iv Pargarutan Baru"},
+        {"nim": "24150064", "nama": "MUHAMMAD HATTA RAMADHAN SIREGAR", "alamat": "JI.Kenanga Gg Afiat"},
+        {"nim": "24150065", "nama": "NAFISA MEVIANA HARAHAP", "alamat": "Panobasan Lombang"},
+        {"nim": "24150066", "nama": "NITA PAUJIAH HARAHAP", "alamat": "Batang Tura Sirumambe"},
+        {"nim": "24150067", "nama": "NUR SAKINAH LUBIS", "alamat": "Jl. Raya Angkola Julu"},
+        {"nim": "24150068", "nama": "NURCAHAYA GULTOM", "alamat": "Jl. Kol. Bangun Siregar Ling. Iv"},
+        {"nim": "24150069", "nama": "PINKAN FEBIOLA", "alamat": "Malombu"},
+        {"nim": "24150070", "nama": "PUTRI RAHMA DHANI HARAHAP", "alamat": "Panompuan Jae"},
+        {"nim": "24150071", "nama": "RAHMAT WAHID", "alamat": "Jl. Kenanga Gg. Abadi"},
+        {"nim": "24150072", "nama": "RIRIN SAFITRI NASUTION", "alamat": "Huta Tonga"},
+        {"nim": "24150073", "nama": "ROUDHOTHUL ZANNAH", "alamat": "Goti"},
+        {"nim": "24150074", "nama": "SAWITRI SIREGAR", "alamat": "Simangambat Julu"},
+        {"nim": "24150075", "nama": "SITI ROIMA", "alamat": "Jl. Jend. Sudirman Gg. Swadaya"},
+        {"nim": "24150076", "nama": "SOPIA ULFA HARAHAP", "alamat": "Tahalak Ujung Gading"},
+        {"nim": "24150077", "nama": "SUCI AMINAH SIREGAR", "alamat": "Paran Dolok Mardomu"},
+        {"nim": "24150078", "nama": "TOGA RIANDI NAPITUPULU", "alamat": "Lumban Pinasa"},
+        {"nim": "24150079", "nama": "WIBI PRATIWI", "alamat": "Aek Pining"},
+        {"nim": "24150080", "nama": "WILDAN HABIBI HARAHAP", "alamat": "Pasar Sibuhuan"},
+        {"nim": "24150081", "nama": "YOEL SYAHPUTRA", "alamat": "Lumban Pinasa"},
+        {"nim": "24150082", "nama": "YULIA RAHMADANI SIREGAR", "alamat": "Pargarutan Julu"},
+        {"nim": "24150083", "nama": "RISKI BAYU ANDRIAN", "alamat": "Muara Sigama"},
+        {"nim": "24150084", "nama": "YUSUF HALOMOAN HARAHAP", "alamat": "Rondaman Dolok"},
+        {"nim": "24150085", "nama": "FARIDA SARI LUBIS", "alamat": "Huta Baru"},
+        {"nim": "24150086", "nama": "IVAN PRATAMA LUBIS", "alamat": "Jl. Jenderal Sudirman No 28 Wek I"},
+        {"nim": "24150087", "nama": "JONI FIRMANSYAH SIREGAR", "alamat": "Hajoran"},
+        {"nim": "24150088", "nama": "RIZKY S. PERDANA PUTRA SIREGAR", "alamat": "Jl. Bersama VIA LK. II Losung Batu"},
+        {"nim": "24152001", "nama": "YULIO OMAR MANTOYA SARAGIH", "alamat": "Sibolga"}
+    ];
+
+    let currentData = [...students];
+
+    // FUNGSI MENAMPILKAN DATA KE TABEL
+    function renderTable(data) {
+        const tableBody = document.getElementById('studentTable');
+        tableBody.innerHTML = '';
+        
+        data.forEach((mhs, index) => {
+            const row = `<tr>
+                <td>${index + 1}</td>
+                <td>${mhs.nim}</td>
+                <td>${mhs.nama}</td>
+                <td>${mhs.alamat}</td>
+            </tr>`;
+            tableBody.innerHTML += row;
+        });
+
+        document.getElementById('counter').innerText = `Total: ${data.length} Mahasiswa`;
+    }
+
+    // FUNGSI PENCARIAN (SAMA SEPERTI cari_data DI PYTHON)
+    function searchData() {
+        const keyword = document.getElementById('searchInput').value.toUpperCase();
+        const filtered = students.filter(mhs => 
+            mhs.nim.toUpperCase().includes(keyword) || 
+            mhs.nama.toUpperCase().includes(keyword) || 
+            mhs.alamat.toUpperCase().includes(keyword)
+        );
+        renderTable(filtered);
+    }
+
+    // FUNGSI MENGURUTKAN (SAMA SEPERTI tampilkan_terurut DI PYTHON)
+    function sortData(kriteria) {
+        const sorted = [...students].sort((a, b) => {
+            return a[kriteria].localeCompare(b[kriteria]);
+        });
+        renderTable(sorted);
+    }
+
+    // Jalankan pertama kali
+    renderTable(students);
+</script>
+
+</body>
+</html>
